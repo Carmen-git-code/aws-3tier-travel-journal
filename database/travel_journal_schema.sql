@@ -115,6 +115,6 @@ app.post('/api/trips', async (req, res) => {
 // START THE SERVER
 // =======================================================================
 app.listen(PORT, () => {
-    console.log(`🚀 Travel Journal API is running on port ${PORT}`);
+    console.log(`Travel Journal API is running on port ${PORT}`);
     console.log(`Waiting for Application Load Balancer traffic...`);
 });
