@@ -1,10 +1,3 @@
-/**
- * AWS 3-Tier Architecture Lab - Application Tier (Node.js / Express)
- * * This API serves as the backend for the Travel Journal application.
- * It connects to the Amazon RDS MySQL database and provides endpoints
- * for the React frontend to consume.
- */
-
 const express = require('express');
 const mysql = require('mysql2/promise');
 const cors = require('cors');
@@ -36,19 +29,10 @@ const dbPool = mysql.createPool({
 // ROUTES
 // =======================================================================
 
-/**
- * 1. HEALTH CHECK ENDPOINT (Crucial for AWS)
- * The Application Load Balancer (ALB) will constantly ping this endpoint.
- * If it returns 200 OK, the ALB knows the EC2 instance is healthy.
- */
 app.get('/api/health', (req, res) => {
     res.status(200).json({ status: 'Healthy', message: 'EC2 App Tier is running flawlessly.' });
 });
 
-/**
- * 2. GET ALL TRIPS FOR A USER
- * Fetches trips and their associated journal entries, formatted for the React UI.
- */
 app.get('/api/users/:userId/trips', async (req, res) => {
     const { userId } = req.params;
 
