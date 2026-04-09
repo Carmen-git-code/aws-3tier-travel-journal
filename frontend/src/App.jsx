@@ -167,7 +167,7 @@ export default function App() {
                         alt={trip.title} 
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#2E4D46]/90 via-[#2E4D46]/40 to-transparent"></div>
+                      <div className="absolute inset-0 bg-linear-to-t from-[#2E4D46]/90 via-[#2E4D46]/40 to-transparent"></div>
                       <h2 className="absolute bottom-5 left-5 text-white font-bold text-2xl drop-shadow-sm">{trip.title}</h2>
                     </div>
                     <div className="p-6">
@@ -213,7 +213,7 @@ export default function App() {
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-[#2E4D46]/40 mix-blend-multiply"></div>
-              <div className="absolute inset-0 bg-gradient-to-t from-[#2E4D46]/90 to-transparent"></div>
+              <div className="absolute inset-0 bg-linear-to-t from-[#2E4D46]/90 to-transparent"></div>
               <div className="absolute bottom-0 left-0 p-6 sm:p-10 w-full text-white">
                 <div className="flex items-center space-x-2 text-[#FEA10E] mb-3 font-bold tracking-wide uppercase text-sm">
                   <MapPin className="h-5 w-5" />
@@ -243,7 +243,7 @@ export default function App() {
                 <p className="text-[#2E4D46]/60">Start documenting your adventures in {activeTrip.destination}!</p>
               </div>
             ) : (
-              <div className="space-y-8 relative before:absolute before:inset-0 before:ml-6 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-1 before:bg-gradient-to-b before:from-[#E5E5E3] before:via-[#FF7095]/40 before:to-[#E5E5E3]">
+              <div className="space-y-8 relative before:absolute before:inset-0 before:ml-6 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-1 before:bg-linear-to-b before:from-[#E5E5E3] before:via-[#FF7095]/40 before:to-[#E5E5E3]">
                 {activeTrip.entries.map((entry, index) => (
                   <div key={entry.id} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
                     
