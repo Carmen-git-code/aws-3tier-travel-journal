@@ -1,64 +1,70 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
-  Map, 
-  Calendar, 
-  MapPin, 
-  Camera, 
-  ChevronLeft, 
-  PlusCircle, 
-  User, 
-  Globe,
-  Settings,
-  LogOut
+  Map, Calendar, MapPin, Camera, ChevronLeft, 
+  PlusCircle, User, Globe, Settings, LogOut
 } from 'lucide-react';
 
-// --- MOCK DATA ---
-// This represents the data that would eventually be fetched from your RDS database via an API
+// We keep the mock user since we haven't built a login system yet!
 const mockUser = {
   username: "cloud_traveler",
   email: "traveler@example.com"
 };
 
-const mockTrips = [
-  {
-    id: 1,
-    title: "Backpacking the Alps",
-    destination: "Switzerland",
-    startDate: "2026-06-01",
-    endDate: "2026-06-14",
-    coverPhoto: "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    entries: [
-      {
-        id: 1,
-        location: "Zermatt",
-        date: "2026-06-03",
-        text: "Saw the Matterhorn today! The hike was exhausting but completely worth it. The air up here is incredibly crisp.",
-        photo: "https://images.unsplash.com/photo-1528643809072-cb0d31c4b78c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
-      },
-      {
-        id: 2,
-        location: "Interlaken",
-        date: "2026-06-05",
-        text: "Took a train to Interlaken. Beautiful lakes and we even went paragliding over the valley. The AWS infrastructure must be working because my uploads are instant!",
-        photo: "https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
-      }
-    ]
-  },
-  {
-    id: 2,
-    title: "Kyoto Autumn Leaves",
-    destination: "Japan",
-    startDate: "2026-11-10",
-    endDate: "2026-11-24",
-    coverPhoto: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-    entries: []
-  }
-];
-
 export default function App() {
-  const [currentView, setCurrentView] = useState('dashboard'); // 'dashboard' or 'tripDetails'
+  // --- 1. DYNAMIC STATE ---
+  // We initialize trips as an empty array until the backend sends the data
+  const [trips, setTrips] = useState([]); 
+  const [currentView, setCurrentView] = useState('dashboard');
   const [activeTrip, setActiveTrip] = useState(null);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+
+  // --- 2. FETCH DATA ON LOAD ---
+  useEffect(() => {
+    // IMPORTANT: Replace the URL below with your actual Application Load Balancer DNS name
+    fetch('http://Travel-Journal-LoadBal-66d914e5104c0a31.elb.us-west-2.amazonaws.com:8080/api/users/1/trips')
+      .then(response => {
+        if (!response.ok) throw new Error("Network response was not ok");
+        return response.json();
+      })
+      .then(data => setTrips(data))
+      .catch(error => {
+        console.error("Error fetching trips from AWS backend:", error);
+        // Fallback to empty if the backend isn't running yet
+        setTrips([]); 
+      });
+  }, []);
+
+  // --- 3. HANDLE CREATING A NEW TRIP ---
+  const handleCreateTrip = async () => {
+    // In a full app, this data would come from a form the user fills out
+    const newTripData = {
+      user_id: 1,
+      title: "Exploring Tokyo",
+      destination_country: "Japan",
+      start_date: "2026-10-01",
+      end_date: "2026-10-14"
+    };
+
+    try {
+      // IMPORTANT: Update this URL as well!
+      const response = await fetch('http://Travel-Journal-LoadBal-66d914e5104c0a31.elb.us-west-2.amazonaws.com:8080/api/trips', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newTripData)
+      });
+
+      if (response.ok) {
+        alert("Trip successfully saved to the AWS RDS Database!");
+        // Force a page reload to fetch the newly updated list of trips from the backend
+        window.location.reload(); 
+      } else {
+        alert("Failed to save trip. Check your backend console logs.");
+      }
+    } catch (error) {
+      console.error("Failed to create trip:", error);
+      alert("Could not connect to the backend API.");
+    }
+  };
 
   const handleTripClick = (trip) => {
     setActiveTrip(trip);
@@ -132,48 +138,58 @@ export default function App() {
                 <h1 className="text-4xl font-extrabold text-[#2E4D46] tracking-tight">My Trips</h1>
                 <p className="text-[#2E4D46]/70 mt-1 font-medium">Documenting your journey around the world.</p>
               </div>
-              <button className="flex items-center justify-center space-x-2 bg-[#FF7095] hover:bg-[#FF7095]/90 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5">
+              {/* --- 4. BUTTON WIRED TO FUNCTION --- */}
+              <button 
+                onClick={handleCreateTrip}
+                className="flex items-center justify-center space-x-2 bg-[#FF7095] hover:bg-[#FF7095]/90 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
+              >
                 <PlusCircle className="h-5 w-5" />
                 <span>New Trip</span>
               </button>
             </div>
 
             {/* Trip Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {mockTrips.map((trip) => (
-                <div 
-                  key={trip.id} 
-                  onClick={() => handleTripClick(trip)}
-                  className="bg-white rounded-2xl shadow-sm border-none overflow-hidden hover:shadow-xl hover:ring-2 hover:ring-[#FEA10E] hover:ring-offset-2 hover:ring-offset-[#E5E5E3] transition-all duration-300 cursor-pointer group"
-                >
-                  <div className="h-52 overflow-hidden relative">
-                    <img 
-                      src={trip.coverPhoto} 
-                      alt={trip.title} 
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out"
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-[#2E4D46]/90 via-[#2E4D46]/40 to-transparent"></div>
-                    <h2 className="absolute bottom-5 left-5 text-white font-bold text-2xl drop-shadow-sm">{trip.title}</h2>
+            {trips.length === 0 ? (
+               <div className="col-span-full text-center py-12">
+                 <p className="text-[#2E4D46]/60 text-lg">No trips found, or waiting for backend connection...</p>
+               </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {trips.map((trip) => (
+                  <div 
+                    key={trip.id} 
+                    onClick={() => handleTripClick(trip)}
+                    className="bg-white rounded-2xl shadow-sm border-none overflow-hidden hover:shadow-xl hover:ring-2 hover:ring-[#FEA10E] hover:ring-offset-2 hover:ring-offset-[#E5E5E3] transition-all duration-300 cursor-pointer group"
+                  >
+                    <div className="h-52 overflow-hidden relative">
+                      <img 
+                        src={trip.coverPhoto} 
+                        alt={trip.title} 
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-in-out"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#2E4D46]/90 via-[#2E4D46]/40 to-transparent"></div>
+                      <h2 className="absolute bottom-5 left-5 text-white font-bold text-2xl drop-shadow-sm">{trip.title}</h2>
+                    </div>
+                    <div className="p-6">
+                      <div className="flex items-center text-[#2E4D46]/80 mb-3">
+                        <MapPin className="h-5 w-5 mr-2 text-[#FF7095]" />
+                        <span className="text-base font-semibold">{trip.destination}</span>
+                      </div>
+                      <div className="flex items-center text-[#2E4D46]/60 text-sm font-medium">
+                        <Calendar className="h-4 w-4 mr-2" />
+                        <span>{trip.startDate} to {trip.endDate}</span>
+                      </div>
+                      <div className="mt-5 pt-5 border-t border-[#E5E5E3] flex justify-between items-center text-sm">
+                        <span className="text-[#2E4D46]/60 font-medium">{trip.entries ? trip.entries.length : 0} Entries</span>
+                        <span className="text-[#FEA10E] font-bold group-hover:text-[#FEA10E]/80 flex items-center">
+                          View details <span className="ml-1 group-hover:translate-x-1 transition-transform">&rarr;</span>
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="p-6">
-                    <div className="flex items-center text-[#2E4D46]/80 mb-3">
-                      <MapPin className="h-5 w-5 mr-2 text-[#FF7095]" />
-                      <span className="text-base font-semibold">{trip.destination}</span>
-                    </div>
-                    <div className="flex items-center text-[#2E4D46]/60 text-sm font-medium">
-                      <Calendar className="h-4 w-4 mr-2" />
-                      <span>{trip.startDate} to {trip.endDate}</span>
-                    </div>
-                    <div className="mt-5 pt-5 border-t border-[#E5E5E3] flex justify-between items-center text-sm">
-                      <span className="text-[#2E4D46]/60 font-medium">{trip.entries.length} Entries</span>
-                      <span className="text-[#FEA10E] font-bold group-hover:text-[#FEA10E]/80 flex items-center">
-                        View details <span className="ml-1 group-hover:translate-x-1 transition-transform">&rarr;</span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -197,7 +213,7 @@ export default function App() {
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-[#2E4D46]/40 mix-blend-multiply"></div>
-              <div className="absolute inset-0 bg-linear-to-t from-[#2E4D46]/90 to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#2E4D46]/90 to-transparent"></div>
               <div className="absolute bottom-0 left-0 p-6 sm:p-10 w-full text-white">
                 <div className="flex items-center space-x-2 text-[#FEA10E] mb-3 font-bold tracking-wide uppercase text-sm">
                   <MapPin className="h-5 w-5" />
@@ -220,14 +236,14 @@ export default function App() {
               </button>
             </div>
 
-            {activeTrip.entries.length === 0 ? (
+            {!activeTrip.entries || activeTrip.entries.length === 0 ? (
               <div className="bg-white rounded-2xl border-2 border-dashed border-[#2E4D46]/20 p-16 text-center shadow-sm">
                 <Map className="h-16 w-16 text-[#2E4D46]/20 mx-auto mb-4" />
                 <h3 className="text-xl font-bold text-[#2E4D46] mb-2">No entries yet</h3>
                 <p className="text-[#2E4D46]/60">Start documenting your adventures in {activeTrip.destination}!</p>
               </div>
             ) : (
-              <div className="space-y-8 relative before:absolute before:inset-0 before:ml-6 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-1 before:bg-linear-to-b before:from-[#E5E5E3] before:via-[#FF7095]/40 before:to-[#E5E5E3]">
+              <div className="space-y-8 relative before:absolute before:inset-0 before:ml-6 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-1 before:bg-gradient-to-b before:from-[#E5E5E3] before:via-[#FF7095]/40 before:to-[#E5E5E3]">
                 {activeTrip.entries.map((entry, index) => (
                   <div key={entry.id} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
                     
