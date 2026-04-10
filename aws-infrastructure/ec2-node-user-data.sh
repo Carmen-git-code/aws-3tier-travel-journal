@@ -1,7 +1,7 @@
 #!/bin/bash
 # -------------------------------------------------------------------------
 # AWS EC2 User Data Script (Tier 2 - Application Layer)
-# Purpose: Installs Node.js, sets up the Travel Journal Express API, 
+# Purpose: Installs Node.js, sets up the Travel Journal Express API,
 #          and creates a systemd service to keep the API running.
 # OS: Amazon Linux 2023 / Amazon Linux 2
 # -------------------------------------------------------------------------
@@ -71,7 +71,7 @@ app.get('/api/users/:userId/trips', async (req, res) => {
         if (trips.length === 0) return res.status(200).json([]);
 
         const tripIds = trips.map(t => t.trip_id);
-        const placeholders = tripIds.map(() => '?').join(','); 
+        const placeholders = tripIds.map(() => '?').join(',');
         const [entries] = await dbPool.execute(`SELECT * FROM entries WHERE trip_id IN (${placeholders}) ORDER BY entry_date ASC`, tripIds);
 
         const formattedTrips = trips.map(trip => {
@@ -99,18 +99,31 @@ app.get('/api/users/:userId/trips', async (req, res) => {
     }
 });
 
+app.post('/api/trips', async (req, res) => {
+    const { user_id, title, destination_country, start_date, end_date } = req.body;
+    try {
+        const [result] = await dbPool.execute(
+            'INSERT INTO trips (user_id, title, destination_country, start_date, end_date) VALUES (?, ?, ?, ?, ?)',
+            [user_id, title, destination_country, start_date, end_date]
+        );
+        res.status(201).json({ message: 'Trip created successfully!', tripId: result.insertId });
+    } catch (error) {
+        console.error('Database Error:', error);
+        res.status(500).json({ error: 'Failed to save new trip.' });
+    }
+});
+
 app.listen(PORT, () => {
     console.log(`🚀 Travel Journal API is running on port ${PORT}`);
 });
 EOF
 
 # 6. Create the environment variables file (.env)
-# IMPORTANT: Update these values with your actual RDS credentials BEFORE pasting into AWS!
 cat << EOF > .env
 PORT=8080
-DB_HOST=YOUR_RDS_ENDPOINT.amazonaws.com
+DB_HOST=travel-journal-db.cj9e967y9leq.us-west-2.rds.amazonaws.com
 DB_USER=admin
-DB_PASSWORD=YourSecurePassword123!
+DB_PASSWORD=TravelCloud2026!
 DB_NAME=travel_journal_db
 EOF
 
