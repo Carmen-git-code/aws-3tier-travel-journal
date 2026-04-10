@@ -123,7 +123,7 @@ cat << EOF > .env
 PORT=8080
 DB_HOST=travel-journal-db.cj9e967y9leq.us-west-2.rds.amazonaws.com
 DB_USER=admin
-DB_PASSWORD=TravelCloud2026!
+DB_PASSWORD=This!sAFakePassword2026!
 DB_NAME=travel_journal_db
 EOF
 
