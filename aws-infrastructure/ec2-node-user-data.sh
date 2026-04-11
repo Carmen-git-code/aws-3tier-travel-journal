@@ -1,24 +1,12 @@
 #!/bin/bash
-# -------------------------------------------------------------------------
-# AWS EC2 User Data Script (Tier 2 - Application Layer)
-# Purpose: Installs Node.js, sets up the Travel Journal Express API,
-#          and creates a systemd service to keep the API running.
-# OS: Amazon Linux 2023 / Amazon Linux 2
-# -------------------------------------------------------------------------
-
-# 1. Update system packages
 yum update -y
-
-# 2. Install Node.js (Version 18.x)
 curl -fsSL https://rpm.nodesource.com/setup_18.x | bash -
 yum install -y nodejs
 
-# 3. Create the application directory
 APP_DIR="/var/www/travel-api"
 mkdir -p $APP_DIR
 cd $APP_DIR
 
-# 4. Create package.json
 cat << 'EOF' > package.json
 {
   "name": "travel-journal-api",
@@ -37,7 +25,6 @@ cat << 'EOF' > package.json
 }
 EOF
 
-# 5. Create the server.js file (Injecting the Node.js API code)
 cat << 'EOF' > server.js
 const express = require('express');
 const mysql = require('mysql2/promise');
@@ -118,12 +105,11 @@ app.listen(PORT, () => {
 });
 EOF
 
-# 6. Create the environment variables file (.env)
 cat << EOF > .env
 PORT=8080
 DB_HOST=travel-journal-db.cj9e967y9leq.us-west-2.rds.amazonaws.com
 DB_USER=admin
-DB_PASSWORD=This!sAFakePassword2026!
+DB_PASSWORD=This!sAFakePassword2026! 
 DB_NAME=travel_journal_db
 EOF
 
