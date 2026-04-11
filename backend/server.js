@@ -9,11 +9,6 @@ const PORT = process.env.PORT || 8080;
 app.use(cors());
 app.use(express.json());
 
-// =======================================================================
-// DATABASE CONNECTION POOL
-// Connects to the Amazon RDS instance using environment variables.
-// Best Practice: NEVER hardcode database credentials in your code!
-// =======================================================================
 const dbPool = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER, 
@@ -24,23 +19,10 @@ const dbPool = mysql.createPool({
     queueLimit: 0
 });
 
-// =======================================================================
-// ROUTES
-// =======================================================================
-
-/**
- * 1. HEALTH CHECK ENDPOINT
- * The Application Load Balancer will ping endpoint.
- * If it returns 200 OK, the ALB knows the EC2 instance is healthy.
- */
 app.get('/api/health', (req, res) => {
     res.status(200).json({ status: 'Healthy', message: 'EC2 App Tier is running flawlessly.' });
 });
 
-/**
- * 2. GET ALL TRIPS FOR A USER
- * Fetches trips and their associated journal entries.
- */
 app.get('/api/users/:userId/trips', async (req, res) => {
     const { userId } = req.params;
 
@@ -92,9 +74,6 @@ app.get('/api/users/:userId/trips', async (req, res) => {
     }
 });
 
-/**
- * 3. CREATE A NEW TRIP
- */
 app.post('/api/trips', async (req, res) => {
     const { user_id, title, destination_country, start_date, end_date } = req.body;
 
@@ -114,9 +93,6 @@ app.post('/api/trips', async (req, res) => {
     }
 });
 
-// =======================================================================
-// START THE SERVER
-// =======================================================================
 app.listen(PORT, () => {
     console.log(`🚀 Travel Journal API is running on port ${PORT}`);
     console.log(`Waiting for Application Load Balancer traffic...`);
