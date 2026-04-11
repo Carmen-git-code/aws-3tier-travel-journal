@@ -1,5 +1,3 @@
-# AWS 3-Tier Travel Journal
-
 # 🌍 Scalable Travel Journal (AWS 3-Tier Architecture)
 
 ![Travel Journal Demo](https://github.com/user-attachments/assets/86620415-14e5-4749-b637-60f7446afba5)
