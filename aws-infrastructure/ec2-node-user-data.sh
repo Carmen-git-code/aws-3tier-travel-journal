@@ -113,10 +113,8 @@ DB_PASSWORD=YOUR_PASSWORD
 DB_NAME=YOUR_DB_NAME
 EOF
 
-# 7. Install Node Modules
 npm install
 
-# 8. Create a Systemd Service to run the Node App in the background
 cat << EOF > /etc/systemd/system/travel-api.service
 [Unit]
 Description=Travel Journal Node.js API
@@ -135,7 +133,6 @@ RestartSec=10
 WantedBy=multi-user.target
 EOF
 
-# 9. Reload systemd, enable, and start the API service
 systemctl daemon-reload
 systemctl enable travel-api
 systemctl start travel-api
