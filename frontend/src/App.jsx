@@ -4,25 +4,19 @@ import {
   PlusCircle, User, Globe, Settings, LogOut
 } from 'lucide-react';
 
-// We keep the mock user since we haven't built a login system yet!
 const mockUser = {
   username: "cloud_traveler",
   email: "traveler@example.com"
 };
 
-// 🔴 IMPORTANT: Paste your actual ALB DNS Name here! 
-// Keep the http:// prefix, but do NOT add :8080 to the end.
 const ALB_BASE_URL = 'http://travel-journal-alb-629535112.us-west-2.elb.amazonaws.com';
 
 export default function App() {
-  // --- 1. DYNAMIC STATE ---
-  // We initialize trips as an empty array until the backend sends the data
   const [trips, setTrips] = useState([]);
   const [currentView, setCurrentView] = useState('dashboard');
   const [activeTrip, setActiveTrip] = useState(null);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
-  // --- 2. FETCH DATA ON LOAD ---
   useEffect(() => {
     if (ALB_BASE_URL.includes('<YOUR-ALB-DNS-NAME>')) {
       console.warn("ALB DNS Name not set yet. Skipping fetch.");
@@ -37,19 +31,16 @@ export default function App() {
       .then(data => setTrips(data))
       .catch(error => {
         console.error("Error fetching trips from AWS backend:", error);
-        // Fallback to empty if the backend isn't running yet
         setTrips([]);
       });
   }, []);
 
-  // --- 3. HANDLE CREATING A NEW TRIP ---
   const handleCreateTrip = async () => {
     if (ALB_BASE_URL.includes('<YOUR-ALB-DNS-NAME>')) {
       alert("Please add your actual Load Balancer URL to ALB_BASE_URL at the top of the code.");
       return;
     }
 
-    // In a full app, this data would come from a form the user fills out
     const newTripData = {
       user_id: 1,
       title: "Exploring Tokyo",
@@ -67,7 +58,6 @@ export default function App() {
 
       if (response.ok) {
         alert("Trip successfully saved to the AWS RDS Database!");
-        // Force a page reload to fetch the newly updated list of trips from the backend
         window.location.reload();
       } else {
         alert("Failed to save trip. Check your backend console logs.");
