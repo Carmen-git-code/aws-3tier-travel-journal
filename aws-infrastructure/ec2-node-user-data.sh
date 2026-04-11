@@ -41,7 +41,7 @@ const dbPool = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME || 'travel_journal_db',
+    database: process.env.DB_NAME || 'YOUR_DB_NAME,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
@@ -107,10 +107,10 @@ EOF
 
 cat << EOF > .env
 PORT=8080
-DB_HOST=travel-journal-db.cj9e967y9leq.us-west-2.rds.amazonaws.com
-DB_USER=admin
-DB_PASSWORD=This!sAFakePassword2026! 
-DB_NAME=travel_journal_db
+DB_HOST=YOUR_DB_ENDPOINT
+DB_USER=YOUR_USERNAME
+DB_PASSWORD=YOUR_PASSWORD 
+DB_NAME=YOUR_DB_NAME
 EOF
 
 # 7. Install Node Modules
