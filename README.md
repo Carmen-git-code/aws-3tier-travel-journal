@@ -59,20 +59,21 @@ Due to sandbox limitations:
 
 Despite these limitations, the full 3-tier architecture was successfully deployed and tested within the environment.
 
+
 **Auto Scaling Group Instance Management**
-<img width="2986" height="1452" alt="image" src="https://github.com/user-attachments/assets/1c951696-b67e-4d3a-a681-e53ea7e33e24" />
-
-
-**EC2 RDS connection**
-<img width="1890" height="1490" alt="image" src="https://github.com/user-attachments/assets/2a510b8d-ddd0-4085-ba4d-006eaa579ad6" />
-
-
-**Auto Scaling Group Status**
-<img width="2986" height="1452" alt="image" src="https://github.com/user-attachments/assets/c896ca6e-2148-4a16-995e-7d1d8d9b0f34" />
+<img width="1493" height="726" alt="Auto Scaling Groups" src="https://github.com/user-attachments/assets/68e619c3-db57-4d2a-879a-c3888d783cb6" />
 
 
 **App Load Balancer Resource Map**
-<img width="2986" height="1452" alt="image" src="https://github.com/user-attachments/assets/898b21a9-c95a-4b32-9dad-be1703b665bc" />
+<img width="1493" height="726" alt="App Load Balancer Resouce Map" src="https://github.com/user-attachments/assets/34ba3c36-e004-419e-aca2-8f155fa69042" />
+
+
+**Auto Scailing Groups EC2 Instances*
+<img width="1493" height="726" alt="Auto Scaling Group Instace Managment" src="https://github.com/user-attachments/assets/8aa22869-5c2e-412e-bf57-d246a7fed0fa" />
+
+
+**MySQL RDS**
+<img width="945" height="745" alt="EC2 RDS conncection" src="https://github.com/user-attachments/assets/609ff041-b61e-44d1-b9bf-5165e6d15d7a" />
 
 
 
@@ -96,8 +97,8 @@ Despite these limitations, the full 3-tier architecture was successfully deploye
         
     - **Impact:** Achieved a zero-downtime deployment while maintaining configuration consistency across the compute fleet.
 
-## ☁️ Cloud Skills Demonstrated
 
+## ☁️ Cloud Skills Demonstrated
 - Designing a **3-tier AWS architecture**
 - Configuring **VPC networking and subnets**
 - Deploying **Auto Scaling Groups**
@@ -106,8 +107,8 @@ Despite these limitations, the full 3-tier architecture was successfully deploye
 - Applying **least privilege security groups**
 - Performing **zero-downtime deployments**
 
-## 🔮 Future Improvements
 
+## 🔮 Future Improvements
 - Add CloudFront CDN
 - Implement CI/CD with GitHub Actions
 - Add AWS WAF for web security
